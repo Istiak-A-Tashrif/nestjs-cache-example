@@ -1,0 +1,388 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "NestJS Cache Redis Example",
+		"description": "A Postman collection for testing the nest-cache-redis package example in NestJS.\n\nThis collection demonstrates:\n- User CRUD operations with caching\n- Cache management endpoints\n- TTL-based cache expiration",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Users",
+			"description": "User CRUD operations with Redis caching",
+			"item": [
+				{
+					"name": "Get All Users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["users"]
+						},
+						"description": "Retrieves all users. Results are cached in Redis for 60 seconds.\n\nFirst request fetches from the service, subsequent requests within 60 seconds return cached data."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "1"]
+						},
+						"description": "Retrieves a specific user by ID. Results are cached in Redis for 30 seconds.\n\nThe cache key is based on the user ID, so each user has its own cache entry."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID (User 2)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/2",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "2"]
+						},
+						"description": "Retrieves user with ID 2. Demonstrates that each user has its own cache entry."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID (User 3)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/3",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "3"]
+						},
+						"description": "Retrieves user with ID 3."
+					},
+					"response": []
+				},
+				{
+					"name": "Create User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"New User\",\n    \"email\": \"newuser@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["users"]
+						},
+						"description": "Creates a new user. This operation automatically invalidates the 'all-users' cache to ensure fresh data on next fetch."
+					},
+					"response": []
+				},
+				{
+					"name": "Update User",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Updated User Name\",\n    \"email\": \"updated@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "1"]
+						},
+						"description": "Updates a user by ID. This operation invalidates both:\n- The specific user's cache entry\n- The 'all-users' cache\n\nThis ensures data consistency across all endpoints."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "1"]
+						},
+						"description": "Deletes a user by ID. This operation invalidates both:\n- The specific user's cache entry\n- The 'all-users' cache"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cache Management",
+			"description": "Endpoints for managing and inspecting the Redis cache",
+			"item": [
+				{
+					"name": "Get Cache Stats",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/cache/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["cache", "stats"]
+						},
+						"description": "Returns cache statistics including:\n- Number of cache hits\n- Number of cache misses\n- Hit ratio percentage\n\nUseful for monitoring cache effectiveness."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Specific Cache Key",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/cache/all-users",
+							"host": ["{{baseUrl}}"],
+							"path": ["cache", "all-users"]
+						},
+						"description": "Retrieves the value stored in a specific cache key.\n\nCommon cache keys:\n- `all-users`: Cached list of all users\n- `user-1`, `user-2`, etc.: Cached individual users"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User 1 Cache",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/cache/user-1",
+							"host": ["{{baseUrl}}"],
+							"path": ["cache", "user-1"]
+						},
+						"description": "Retrieves the cached value for user ID 1."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Specific Cache Key",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/cache/all-users",
+							"host": ["{{baseUrl}}"],
+							"path": ["cache", "all-users"]
+						},
+						"description": "Deletes a specific key from the cache.\n\nUse this to manually invalidate cached data."
+					},
+					"response": []
+				},
+				{
+					"name": "Clear All Cache",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/cache/clear",
+							"host": ["{{baseUrl}}"],
+							"path": ["cache", "clear"]
+						},
+						"description": "Clears all entries from the Redis cache.\n\n⚠️ Use with caution in production environments!"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health & Info",
+			"description": "Application health and information endpoints",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": ["{{baseUrl}}"],
+							"path": [""]
+						},
+						"description": "Basic health check endpoint. Returns a simple greeting message."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Testing Scenarios",
+			"description": "Pre-configured test scenarios to demonstrate caching behavior",
+			"item": [
+				{
+					"name": "1. Test Cache Hit",
+					"item": [
+						{
+							"name": "Step 1: Clear Cache",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/cache/clear",
+									"host": ["{{baseUrl}}"],
+									"path": ["cache", "clear"]
+								},
+								"description": "Clear all cache to start fresh"
+							},
+							"response": []
+						},
+						{
+							"name": "Step 2: First Request (Cache Miss)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/users",
+									"host": ["{{baseUrl}}"],
+									"path": ["users"]
+								},
+								"description": "First request - this will be a cache MISS and will fetch from the service"
+							},
+							"response": []
+						},
+						{
+							"name": "Step 3: Second Request (Cache Hit)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/users",
+									"host": ["{{baseUrl}}"],
+									"path": ["users"]
+								},
+								"description": "Second request - this will be a cache HIT and return cached data"
+							},
+							"response": []
+						},
+						{
+							"name": "Step 4: Check Stats",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/cache/stats",
+									"host": ["{{baseUrl}}"],
+									"path": ["cache", "stats"]
+								},
+								"description": "Check cache stats - should show 1 miss and 1 hit"
+							},
+							"response": []
+						}
+					],
+					"description": "This folder contains a sequence of requests to demonstrate cache hit behavior.\n\nRun these requests in order to see:\n1. Cache miss on first request\n2. Cache hit on second request\n3. Stats showing hit/miss counts"
+				},
+				{
+					"name": "2. Test Cache Invalidation",
+					"item": [
+						{
+							"name": "Step 1: Get All Users (Cache)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/users",
+									"host": ["{{baseUrl}}"],
+									"path": ["users"]
+								},
+								"description": "Get all users to populate cache"
+							},
+							"response": []
+						},
+						{
+							"name": "Step 2: Verify Cache Exists",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/cache/all-users",
+									"host": ["{{baseUrl}}"],
+									"path": ["cache", "all-users"]
+								},
+								"description": "Verify the cache key exists"
+							},
+							"response": []
+						},
+						{
+							"name": "Step 3: Create New User",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Cache Test User\",\n    \"email\": \"cachetest@example.com\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/users",
+									"host": ["{{baseUrl}}"],
+									"path": ["users"]
+								},
+								"description": "Create a new user - this should invalidate the all-users cache"
+							},
+							"response": []
+						},
+						{
+							"name": "Step 4: Verify Cache Invalidated",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/cache/all-users",
+									"host": ["{{baseUrl}}"],
+									"path": ["cache", "all-users"]
+								},
+								"description": "Check the cache - should return null (cache was invalidated)"
+							},
+							"response": []
+						},
+						{
+							"name": "Step 5: Get Updated Users",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/users",
+									"host": ["{{baseUrl}}"],
+									"path": ["users"]
+								},
+								"description": "Get all users again - includes the new user and repopulates cache"
+							},
+							"response": []
+						}
+					],
+					"description": "This folder demonstrates cache invalidation when data changes.\n\nRun these requests in order to see:\n1. Cache is populated\n2. Create operation invalidates cache\n3. Fresh data is fetched and cached again"
+				}
+			]
+		}
+	]
+}
